@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行迹 · 我的轨迹地图</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="style.css">
+<script defer src="vendor/leaflet.js"></script><script defer src="parse.js"></script><script defer src="vendor/region.js"></script><script defer src="basemap.js"></script><script defer src="app.js"></script>
+</head><body>
+<header>
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#173d36"/><path d="M10 29 Q8 14 20 21 T30 10" fill="none" stroke="#e3fd96" stroke-width="3.2" stroke-linecap="round"/><circle cx="30" cy="10" r="3.5" fill="#ff9766"/></svg>行迹</div>
+  <span class="tag">我的轨迹地图</span><div class="fill"></div>
+  <span class="status" id="status">本地查看</span>
+  <button class="import" id="import">＋ 导入轨迹</button>
+  <input type="file" multiple accept=".gpx,.csv,.geojson,.kml" hidden id="file">
+</header>
+<div id="toast" role="status" hidden></div>
+<main>
+  <aside id="sidebar">
+    <section class="date"><button id="prev" title="上个记录日">‹</button><select id="date" aria-label="记录日期"></select><button id="next" title="下个记录日">›</button></section>
+    <section class="summary">
+      <div class="label" id="sumTitle">当天轨迹里程</div>
+      <div class="distance"><b id="km">0.00</b> 公里</div>
+      <div class="row"><div><span class="label">分段时长合计</span><b id="duration">—</b></div><div><span class="label">定位点</span><b id="count">—</b></div></div>
+    </section>
+    <div class="switch"><strong><span id="listTitle">轨迹分段</span> <span id="segments"></span></strong><button id="all">查看全天</button></div>
+    <section id="list"></section>
+    <footer><div><label><input id="links" type="checkbox" checked>间隔虚线</label><span>断开间隔 <select id="gap" aria-label="断开间隔"><option value="120">2 分钟</option><option value="300" selected>5 分钟</option><option value="900">15 分钟</option><option value="1800">30 分钟</option></select></span></div>
+      <div id="note"></div>
+    </footer>
+  </aside>
+  <section class="view">
+    <div id="map"></div>
+    <div id="tools"><button id="tiles" aria-pressed="false">在线底图</button><button id="fit">全览</button></div>
+    <div id="guide"><span id="solid">段内连线</span><span id="dash">间隔示意</span></div>
+    <div id="compass" aria-hidden="true">N<svg viewBox="0 0 24 30"><path d="M12 1L22 28L12 22L2 28Z" fill="#173d36"/><path d="M12 1L12 22L2 28Z" fill="#84ada0"/></svg></div>
+    <div id="player">
+      <button id="play" aria-label="播放">▶</button>
+      <div class="track"><div class="meta"><b id="current">—</b><span id="detail"></span></div>
+      <input type="range" value="0" min="0" max="0" id="scrub" aria-label="按记录点回放">
+      <div class="meta ticks"><span id="start"></span><span id="progress"></span><span id="end"></span></div></div>
+      <button id="rate" title="每秒回放的定位点数">8 点/秒</button>
+    </div>
+    <section id="empty" hidden>
+      <svg viewBox="0 0 150 80" aria-hidden="true"><path d="M14 62 C48 85 36 8 79 39 S115 16 137 13" fill="none" stroke="#1e7665" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"/><circle cx="14" cy="62" r="8" fill="#173d36"/><circle cx="137" cy="13" r="8" fill="#f47646"/></svg>
+      <h1>在地图上回看足迹</h1>
+      <p>把 GPSLogger 文件拖到这里，或从电脑中选择文件。<br>轨迹只在本机处理。</p><button id="choose" class="import">选择轨迹文件</button> <button id="demo">查看模拟路线</button>
+      <small>内置摩纳哥示例底图，可导入 GPX、CSV、GeoJSON 和 KML</small>
+    </section>
+  </section>
+</main>
+<dialog id="consent"><strong>使用在线底图？</strong><p>浏览器会向 OpenStreetMap 请求当前视野的地图图块，服务方可据此推断你查看的区域。轨迹文件和时间记录保留在本机。</p><form method="dialog"><button>保持离线</button><button id="yes" class="import" value="yes">本次开启</button></form></dialog>
+</body></html>
