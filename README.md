@@ -1,14 +1,33 @@
 # 行迹 · GPS Trail Map
 
-在自己的电脑上回看 GPSLogger 轨迹。打开网页就能导入 GPX，按日期切换、拖动时间轴、查看速度和海拔。可选的局域网接收端支持从 Android 直接上传，收到后自动备份并更新地图。
+**[在线体验](https://mengqiking.github.io/gps-trail-map/)　·　[下载单文件离线版](https://github.com/Mengqiking/gps-trail-map/releases/latest/download/gps-trail-map-offline.html)　·　[版本说明](https://github.com/Mengqiking/gps-trail-map/releases/latest)**
 
-![使用摩纳哥公开路网生成的三天模拟路线](demo.png)
+行迹是一款可以离线使用的 GPS 轨迹查看器。遇到信号中断，它会按时间间隔拆分路线，避免把缺失的路程算进里程。你可以点开某一天，拖动时间轴，查看定位在哪一刻中断、又从哪里恢复。
 
-## 先看效果
+[![行迹演示，摩纳哥三天的模拟路线，按日期着色，左侧是每日里程，下方是回放时间轴](demo.png)](https://mengqiking.github.io/gps-trail-map/)
 
-[下载源码压缩包](https://github.com/Mengqiking/gps-trail-map/archive/refs/heads/main.zip)，解压后双击 `index.html`，点击「查看模拟路线」。这个模式离线可用，不需要安装依赖。支持多选或拖入 GPX、GPSLogger CSV，以及部分 GeoJSON、KML 文件。
+打开演示，点 **「查看模拟路线」**，再选 **「05 月 20 日」**，按 ▶ 回放当天的 81 个点。示例沿摩纳哥公开路网生成，三天共 209 个模拟定位点。
 
-内置离线底图只覆盖摩纳哥示例区域。加载其他地区的轨迹时仍能查看路线和比例尺。要看到当地道路，请构建自己的离线底图，或启动本机服务后按需打开在线图层。
+## 选择使用方式
+
+| 想做什么 | 打开方式 | 数据留在哪里 |
+| --- | --- | --- |
+| 立即体验，或临时查看文件 | [打开网页版](https://mengqiking.github.io/gps-trail-map/) | 文件由浏览器在本地解析，刷新页面即可清空 |
+| 断网查看轨迹 | [下载离线 HTML](https://github.com/Mengqiking/gps-trail-map/releases/latest/download/gps-trail-map-offline.html)，用浏览器打开 | 脚本和示例底图已嵌入，导入的文件只在当前页面使用 |
+| 自动归档并更新地图 | [下载源码](https://github.com/Mengqiking/gps-trail-map/archive/refs/heads/main.zip)，运行下方的 Python 服务 | 备份和离线快照保存在自己的电脑上 |
+
+支持多选或拖入 GPX、GPSLogger CSV 以及部分 GeoJSON、KML 文件。内置底图只覆盖摩纳哥。其他地区仍能绘制轨迹，可自行构建区域底图，或在网页版和本机服务中按需打开在线底图。**开启在线底图后，图块服务商可以推断查看区域。**
+
+## 实现要点
+
+| 问题 | 处理方式 | 源码 |
+| --- | --- | --- |
+| 相同位置记录出现在多个文件里 | 按时间戳和经纬度去重，保留原始分段，按北京时间分日 | [解析与分段](parse.js) |
+| 断网时如何对齐道路与轨迹 | 将 OSM 区域数据投影到与 Leaflet 一致的坐标系，用 Canvas 按视野和缩放级别绘制 | [底图生成](build_basemap.py) · [地图渲染](basemap.js) |
+| 同一天的 GPX 多次上传 | 校验 SHA-256，跳过重复文件。同名追加需保留历史点序列，保留各版原件 | [接收与校验](receiver.py) |
+| 如何分开上传与查看权限 | 局域网端口只接收经过认证的 HTTPS 上传，本机回环地址单独提供地图和轨迹 | [服务入口](mobile.py) · [本机地图](app.py) |
+
+**验证范围**　浏览器测试覆盖文件导入、分段、日期切换、回放及窄屏布局。局域网接收已通过模拟 GPSLogger 请求的端到端测试，Android 实机兼容性待验证。
 
 ## 在电脑上使用
 
@@ -20,7 +39,7 @@ python3 app.py
 
 地图服务只监听本机回环地址。终端按 Control+C 停止。默认不联网，选择并确认「在线底图」后会按视野请求 OpenStreetMap 图块。服务方可推断查看区域。请遵守[图块使用政策](https://operations.osmfoundation.org/policies/tiles/)，不要预取或批量下载。
 
-### 从 GPSLogger 手动上传
+### 从 GPSLogger 手动上传（实验功能）
 
 手机和电脑需要接入同一可信局域网并能相互访问。电脑保持唤醒。Mac 双击「接收手机轨迹.command」，或运行下面的命令。其他系统请显式指定电脑的私有 IPv4 地址。需要 Python 和支持 X.509 的 OpenSSL 命令。
 
